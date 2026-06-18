@@ -1,0 +1,146 @@
+.address-form-container {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.address-form {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 30px;
+}
+
+.address-form h1 {
+    margin-bottom: 24px;
+    font-size: 24px;
+    color: #0f1111;
+}
+
+.address-form-field {
+    margin-bottom: 16px;
+    flex: 1;
+}
+
+.address-form-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f1111;
+    margin-bottom: 4px;
+}
+
+.address-form-field input,
+.address-form-field select {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #a6a6a6;
+    border-radius: 4px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.address-form-field input:focus,
+.address-form-field select:focus {
+    border-color: #e77600;
+    box-shadow: 0 0 3px 2px rgba(228, 121, 17, 0.5);
+}
+
+.address-form-field input[aria-invalid="true"],
+.address-form-field select[aria-invalid="true"] {
+    border-color: #d00;
+}
+
+.field-error {
+    display: block;
+    color: #d00;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.address-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.address-form-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.address-save-btn,
+.address-save-default-btn {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    outline: none;
+}
+
+.address-save-btn {
+    background-color: #f0c040;
+    color: #0f1111;
+}
+
+.address-save-btn:hover {
+    background-color: #e5b62e;
+}
+
+.address-save-default-btn {
+    background-color: #ff9900;
+    color: #fff;
+}
+
+.address-save-default-btn:hover {
+    background-color: #e68a00;
+}
+
+.address-save-btn:disabled,
+.address-save-default-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.address-form-success {
+    background-color: #dff0d8;
+    color: #3c763d;
+    border: 1px solid #d6e9c6;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.address-form-error {
+    background-color: #f2dede;
+    color: #a94442;
+    border: 1px solid #ebccd1;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .address-form-container {
+        margin: 10px auto;
+    }
+
+    .address-form {
+        padding: 20px;
+    }
+
+    .address-form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .address-form-buttons {
+        flex-direction: column;
+    }
+}

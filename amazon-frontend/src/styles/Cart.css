@@ -1,0 +1,270 @@
+/* Cart Page - Card-Based Layout */
+.row-container{
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    grid-gap: 20px;
+    margin: 20px;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 20px;
+    align-items: flex-start;
+}
+
+/* Card-based containers */
+.col-4{
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.col-5,
+.card-body{
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Deliver To section card */
+.deliver-to-section{
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Payment Method section card */
+.payment-method-section{
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.row1{
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.6fr 0.4fr 0.3fr;
+    grid-gap: 20px;
+    margin: 12px 0;
+    align-items: center;
+    background-color: rgb(238, 238, 238);
+    padding: 14px;
+    border-radius: 4px;
+}
+
+.col-4 h1{
+    margin-bottom: 20px;
+    font-size: 22px;
+}
+
+.col-4 ul{
+    list-style-type: none;
+}
+
+.small{
+    display: flex;
+    align-items: center;
+}
+.small img{
+    height: 140px;
+}
+
+.remove-btn button{
+    padding: 10px 16px;
+    outline: 0;
+    border: 0;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.remove-btn button:hover{
+    background-color: #e0e0e0;
+}
+
+.price{
+    font-weight: bold;
+}
+
+.card-body .checkout-btn{
+    background-color: #f0c040;
+    border-radius: 4px;
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 12px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 18px;
+    outline: 0;
+    border: none;
+    min-height: 44px;
+    font-weight: 600;
+}
+
+.card-body .checkout-btn:hover{
+    background-color: #e6b030;
+}
+
+.card-body .checkout-btn:disabled{
+    background-color: #ddd;
+    cursor: not-allowed;
+    color: #666;
+}
+
+/* Desktop: keep critical info visible without scrolling */
+@media(min-width: 1024px) and (min-height: 768px){
+    .row-container{
+        max-height: calc(100vh - 80px);
+        overflow: visible;
+    }
+
+    .col-5,
+    .card-body{
+        position: sticky;
+        top: 20px;
+    }
+}
+
+/* Tablet: 768px–1024px two-column grid, sidebar collapses below */
+@media(min-width: 768px) and (max-width: 1023px){
+    .row-container{
+        grid-template-columns: 2fr 1fr;
+        grid-gap: 16px;
+        margin: 16px;
+        padding: 16px;
+    }
+
+    .row1{
+        grid-template-columns: 1fr 1fr 0.6fr 0.4fr 0.3fr;
+        grid-gap: 12px;
+    }
+
+    .small img{
+        height: 100px;
+    }
+}
+
+/* Mobile: <768px stack vertically */
+@media(max-width: 767px){
+    .row-container{
+        display: flex;
+        flex-direction: column;
+        margin: 12px;
+        padding: 12px;
+        grid-gap: 0;
+        gap: 16px;
+    }
+
+    .col-4,
+    .col-5,
+    .card-body{
+        width: 100%;
+    }
+
+    .col-4 h1{
+        font-size: 20px;
+    }
+
+    /* 16px minimum font for body text */
+    .col-4,
+    .col-4 p,
+    .col-4 span,
+    .col-5,
+    .col-5 p,
+    .col-5 span,
+    .card-body,
+    .card-body p,
+    .card-body span{
+        font-size: 16px;
+    }
+
+    .row1{
+        grid-template-columns: 1fr 1fr;
+        grid-gap: 10px;
+        padding: 12px;
+    }
+
+    .qty-select{
+        grid-column: 1/3;
+    }
+
+    .qty-select select{
+        width: 100%;
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    .row1 p{
+        border: 1px #414141 solid;
+        background-color: #f0c040;
+        padding: 6px;
+        grid-column: 1/3;
+        font-size: 16px;
+    }
+
+    .remove-btn{
+        display: flex;
+        justify-content: center;
+        grid-column: 1/3;
+    }
+
+    /* 44×44px minimum tap targets */
+    .remove-btn button{
+        min-height: 44px;
+        min-width: 44px;
+        padding: 12px 20px;
+        font-size: 16px;
+    }
+
+    .card-body .checkout-btn{
+        min-height: 44px;
+        padding: 14px;
+        font-size: 16px;
+    }
+
+    .small img{
+        height: 80px;
+    }
+
+    /* Deliver To and Payment sections responsive */
+    .deliver-to-section,
+    .payment-method-section{
+        padding: 14px;
+    }
+
+    .deliver-to-section p,
+    .payment-method-section p,
+    .deliver-to-section span,
+    .payment-method-section span,
+    .deliver-to-section label,
+    .payment-method-section label{
+        font-size: 16px;
+    }
+
+    .deliver-to-section button,
+    .payment-method-section button,
+    .deliver-to-section a,
+    .payment-method-section a{
+        min-height: 44px;
+        min-width: 44px;
+        font-size: 16px;
+    }
+
+    .payment-method-section input[type="radio"]{
+        width: 20px;
+        height: 20px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

@@ -1,0 +1,225 @@
+.review-order-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.review-order-title {
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+.review-order-content {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.review-order-details {
+    flex: 3;
+}
+
+.review-order-summary {
+    flex: 1;
+    min-width: 280px;
+}
+
+.review-order-card {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.review-order-card h2 {
+    margin-bottom: 15px;
+    font-size: 18px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.review-order-shipping-info p {
+    margin: 8px 0;
+}
+
+/* Order Items */
+.review-order-items {
+    list-style: none;
+    padding: 0;
+}
+
+.review-order-item {
+    display: grid;
+    grid-template-columns: 60px 2fr 1fr 1fr 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.review-order-item:last-child {
+    border-bottom: none;
+}
+
+.review-order-item-image img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+}
+
+.review-order-item-name a {
+    color: #007185;
+    text-decoration: none;
+}
+
+.review-order-item-name a:hover {
+    color: #c7511f;
+    text-decoration: underline;
+}
+
+.review-order-item-qty,
+.review-order-item-price,
+.review-order-item-total {
+    text-align: center;
+    font-weight: 600;
+}
+
+/* Order Summary */
+.review-order-summary-list {
+    list-style: none;
+    padding: 0;
+}
+
+.review-order-summary-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.review-order-summary-list li:last-child {
+    border-bottom: none;
+}
+
+.review-order-summary-total {
+    font-size: 18px;
+    padding-top: 12px;
+    border-top: 2px solid #ddd;
+}
+
+.review-order-place-btn {
+    background-color: #f0c040;
+    border: none;
+    border-radius: 4px;
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 12px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 18px;
+    outline: 0;
+    min-height: 44px;
+    font-weight: 600;
+}
+
+.review-order-place-btn:hover {
+    background-color: #e6b030;
+}
+
+.review-order-place-btn:disabled {
+    background-color: #ddd;
+    cursor: not-allowed;
+    color: #666;
+}
+
+/* Desktop: keep critical info visible without scrolling */
+@media (min-width: 1024px) and (min-height: 768px) {
+    .review-order-summary {
+        position: sticky;
+        top: 20px;
+    }
+}
+
+/* Tablet: 768px–1024px two-column grid, sidebar below if insufficient space */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .review-order-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .review-order-summary {
+        min-width: unset;
+    }
+
+    .review-order-item {
+        grid-template-columns: 50px 2fr 1fr 1fr;
+        gap: 8px;
+    }
+
+    .review-order-item-total {
+        display: none;
+    }
+
+    .review-order-card {
+        padding: 16px;
+    }
+}
+
+/* Mobile: <768px stack vertically */
+@media (max-width: 767px) {
+    .review-order-container {
+        padding: 12px;
+    }
+
+    .review-order-content {
+        flex-direction: column;
+    }
+
+    .review-order-summary {
+        min-width: 100%;
+    }
+
+    .review-order-card {
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    /* 16px minimum font for body text */
+    .review-order-card,
+    .review-order-card p,
+    .review-order-card span,
+    .review-order-card li,
+    .review-order-shipping-info p {
+        font-size: 16px;
+    }
+
+    .review-order-item {
+        grid-template-columns: 50px 1fr 1fr;
+        gap: 5px;
+    }
+
+    .review-order-item-qty,
+    .review-order-item-price {
+        display: none;
+    }
+
+    /* 44×44px minimum tap targets */
+    .review-order-place-btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 14px;
+        font-size: 16px;
+    }
+
+    .review-order-item-name a {
+        font-size: 16px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+}

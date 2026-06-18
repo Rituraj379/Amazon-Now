@@ -1,0 +1,301 @@
+================================================================================
+ AMAZON CLONE — ARCHITECTURE & FLOW
+================================================================================
+
+A full-stack e-commerce demo ("Amazon NOW") with a React + Redux frontend and a
+FastAPI backend that persists data to a local JSON file. Payments run through
+PayPal Sandbox using a server-side capture flow.
+
+
+--------------------------------------------------------------------------------
+ 1. HIGH-LEVEL OVERVIEW
+--------------------------------------------------------------------------------
+
+    +---------------------------+           +-----------------------------+
+    |        BROWSER            |           |        BACKEND              |
+    |  React SPA (amazon-       |  HTTP/    |  FastAPI (fastapi-backend)  |
+    |  frontend)                |  JSON     |  Uvicorn server, port 8000  |
+    |                           | <-------> |                             |
+    |  - Redux store (state)    |   axios   |  - REST routers             |
+    |  - React Router (pages)   |           |  - JWT auth                 |
+    |  - axios HTTP client      |           |  - JSON file "store"        |
+    +---------------------------+           +-----------------------------+
+              |                                          |
+              | PayPal JS SDK (buttons)                  | PayPal REST API
+              v                                          v
+        +-----------------------------------------------------+
+        |               PayPal Sandbox                        |
+        |  Buttons render in browser; order create + capture  |
+        |  happen SERVER-SIDE via REST (client_id + secret).  |
+        +-----------------------------------------------------+
+
+- Frontend: React (CRA-style), Redux + redux-thunk, React Router v5, MUI icons,
+  axios. Runs on http://localhost:3000.
+- Backend: FastAPI + Uvicorn. Runs on http://localhost:8000. No external DB;
+  state lives in a JSON file (data/store.json).
+- Auth: custom HS256 JWT (hand-rolled in security.py), 30-day expiry, sent as
+  "Authorization: Bearer <token>".
+- Payments: PayPal Sandbox. The SDK renders the buttons; create/capture are done
+  on the backend using PAYPAL_CLIENT_ID + PAYPAL_SECRET.
+
+
+--------------------------------------------------------------------------------
+ 2. REPOSITORY LAYOUT
+--------------------------------------------------------------------------------
+
+Amazon-Clone-master - C/
+|
+├── amazon-frontend/                  React single-page app
+│   ├── public/                       static assets, index.html
+│   └── src/
+│       ├── index.js                  app entry; wraps <App> in Redux <Provider>
+│       ├── Store.js                  Redux store (combineReducers + thunk)
+│       ├── Axios.js                  axios instance (baseURL -> backend)
+│       ├── components/               reusable UI (Header, App/router, cards...)
+│       │   └── App.js                React Router route table
+│       ├── pages/                    screen-level components
+│       │   ├── Home.js, ProductPage.js, Cart.js
+│       │   ├── PlaceOrder.js, ReviewOrder.js
+│       │   ├── OrderDetails.js       order view + PayPal payment + success anim
+│       │   ├── OrderHistory.js, UserProfile.js
+│       │   ├── SignIn.js, Register.js
+│       │   ├── AddressManagement.js, ShippingAddress.js
+│       │   └── Admin/AllProducts.js
+│       ├── actions/                  Redux thunks (API calls + dispatch)
+│       │   ├── UserAction.js, ProdcutActions.js, CartAction.js
+│       │   ├── OrderAction.js, AddressAction.js
+│       ├── reducers/                 Redux reducers (state slices)
+│       ├── constants/                Redux action-type strings
+│       ├── data/                     static client data (priceRanges, etc.)
+│       └── styles/                   CSS (incl. OrderDetails.css)
+│
+└── fastapi-backend/                  FastAPI app
+    ├── .env                          runtime secrets/config (NOT committed)
+    ├── .env.example                  template for .env
+    ├── requirements.txt              fastapi, uvicorn, python-dotenv
+    ├── data/store.json               persisted state (auto-created)
+    └── app/
+        ├── main.py                   FastAPI app, CORS, router registration
+        ├── store.py                  JSON load/save, seed data, public_user
+        ├── security.py               JWT encode/decode, password hashing
+        ├── dependencies.py           current_user() auth dependency
+        ├── data.py                   DEFAULT_PRODUCTS seed catalog
+        ├── paypal_client.py          server-side PayPal REST client
+        └── routers/
+            ├── products.py           /api/products
+            ├── users.py              /api/users (signin/register/profile)
+            ├── addresses.py          /api/users/addresses (CRUD + default)
+            ├── orders.py             /api/orders (CRUD + PayPal + cancel)
+            ├── config.py             /api/config/paypal (client id)
+            └── agent.py              /api/agent/chat (AI hook placeholder)
+
+
+--------------------------------------------------------------------------------
+ 3. FRONTEND ARCHITECTURE
+--------------------------------------------------------------------------------
+
+State management (Redux, see Store.js):
+  Slices registered via combineReducers:
+    productList, productDetails        catalog + single product
+    cart                               cartItems, shippingAddress, paymentMethod
+                                       (cart + userSignin are seeded from
+                                        localStorage on load)
+    userRegister, userSignin           auth; userSignin.userInfo holds the JWT
+    userDetails, userUpdateProfile     profile
+    orderCreate, orderDetails,         order lifecycle
+    orderPay, orderMineList, orderCancel
+    addressList, addressCreate,        address book
+    addressUpdate, addressDelete, addressSetDefault
+
+  - Middleware: redux-thunk (async action creators in /actions).
+  - Persistence: userInfo, cartItems, shippingAddress are mirrored to
+    localStorage so sessions/cart survive refreshes.
+
+Actions (thunks) pattern (e.g. OrderAction.js):
+  dispatch REQUEST -> axios call (with Bearer token from getState) ->
+  dispatch SUCCESS (payload = data) or FAIL (payload = message).
+
+Routing (App.js, React Router v5):
+  /                       Home (product grid)
+  /products/product/:id   ProductPage
+  /cart/:id?              Cart
+  /signin, /register      Auth
+  /placeorder             PlaceOrder
+  /checkout/review        ReviewOrder            (PrivateRoute)
+  /order/:id              OrderDetails           (payment happens here)
+  /orderhistory           OrderHistory
+  /profile                UserProfile            (PrivateRoute)
+  /profile/addresses      AddressManagement      (PrivateRoute)
+  /searchresults/:query   SearchResults
+  /category/:cat          CategoryBasedPage
+  /productlist            Admin AllProducts
+  PrivateRoute redirects unauthenticated users to sign-in.
+
+HTTP client (Axios.js):
+  axios instance with baseURL = VITE_API_BASE_URL or http://localhost:8000.
+  Auth endpoints attach "Authorization: Bearer <userInfo.token>".
+
+
+--------------------------------------------------------------------------------
+ 4. BACKEND ARCHITECTURE
+--------------------------------------------------------------------------------
+
+App bootstrap (main.py):
+  - load_dotenv() reads .env at startup (so changes need a server restart).
+  - CORS middleware allows origins from CORS_ORIGINS (default localhost:3000).
+  - Routers registered. NOTE: addresses is registered BEFORE users so the
+    specific "/api/users/addresses" routes win over the catch-all
+    "GET /api/users/{user_id}".
+  - Global exception handlers normalize errors to {"message": "..."} JSON.
+
+Persistence (store.py):
+  - Single JSON document at data/store.json (path overridable via STORE_PATH).
+  - Top-level keys: products, users, orders, addresses.
+  - load_store() creates+seeds the file on first run; save_store() rewrites it.
+  - Seed users: admin (admin2023@gmail.com / 1234) and
+    demo (demo@example.com / 1234). Catalog seeded from data.py DEFAULT_PRODUCTS.
+  - public_user() strips the password hash before returning user data.
+  - This is a demo-grade store: full-file read/write, not concurrency-safe.
+
+Auth (security.py + dependencies.py):
+  - Passwords hashed with PBKDF2-HMAC-SHA256 (120k iterations, per-user salt).
+  - JWT is hand-built HS256 signed with JWT_SECRET; payload carries _id, name,
+    email, isAdmin, exp (30 days).
+  - current_user() dependency: validates the Bearer token, loads the user,
+    returns the public user dict; raises 401 on missing/invalid token.
+    (Changing JWT_SECRET invalidates all existing tokens -> users must re-login.)
+
+REST endpoints (by router):
+  products.py
+    GET  /api/products              list catalog
+    GET  /api/products/seed         reset catalog to defaults
+    GET  /api/products/{id}         product details
+  users.py
+    POST /api/users/signin          login -> user + token
+    POST /api/users/register        create account -> user + token
+    GET  /api/users/{id}            user details (auth)
+    PUT  /api/users/profile         update profile (auth)
+  addresses.py  (all auth, validated with Pydantic)
+    GET/POST /api/users/addresses           list / create
+    PUT/DELETE /api/users/addresses/{id}    update / delete
+    PUT  /api/users/addresses/{id}/default  set default
+  orders.py  (all auth)
+    GET  /api/orders/mine                       my orders
+    POST /api/orders                            create order (stores an
+                                                immutable address SNAPSHOT)
+    GET  /api/orders/{id}                       order details
+    PUT  /api/orders/{id}/pay                    mark paid (legacy/manual)
+    POST /api/orders/{id}/paypal/create-order    create PayPal order (server-side)
+    POST /api/orders/{id}/paypal/capture-order   capture + mark paid
+    PUT  /api/orders/{id}/cancel                 cancel (if not delivered)
+  config.py
+    GET  /api/config/paypal         returns PAYPAL_CLIENT_ID (or "sb")
+  agent.py
+    POST /api/agent/chat            placeholder AI hook
+
+
+--------------------------------------------------------------------------------
+ 5. KEY END-TO-END FLOWS
+--------------------------------------------------------------------------------
+
+5.1 AUTHENTICATION
+  1. User submits SignIn/Register form.
+  2. Frontend thunk POSTs /api/users/signin (or /register).
+  3. Backend verifies password, returns public user + JWT.
+  4. userInfo (incl. token) saved to Redux + localStorage.
+  5. Subsequent requests send "Authorization: Bearer <token>".
+  6. Backend current_user() validates the token on every protected route.
+
+5.2 BROWSE -> CART -> ORDER
+  1. Home/ProductPage fetch from /api/products[...]. 
+  2. Add to cart -> cartReducer; cartItems persisted to localStorage.
+  3. Checkout: pick/confirm shipping address + payment method (PayPal).
+  4. PlaceOrder/ReviewOrder POST /api/orders.
+  5. Backend validates the address into an IMMUTABLE snapshot and stores the
+     order with isPaid=false; returns the new order (_id).
+  6. Frontend clears the cart and navigates to /order/{id}.
+
+5.3 PAYMENT (PayPal Sandbox, server-side capture)  [OrderDetails.js]
+  1. OrderDetails loads the order via GET /api/orders/{id}.
+  2. It fetches the client id from GET /api/config/paypal and injects the
+     PayPal JS SDK script (currency=USD). The button is rendered ONCE
+     (guarded by a ref so re-fetches don't tear it down mid-payment).
+  3. createOrder (button) -> POST /api/orders/{id}/paypal/create-order.
+       Backend converts the INR total to a sane USD value (÷ INR_TO_USD),
+       calls PayPal REST (get token -> POST /v2/checkout/orders), returns id.
+  4. Buyer approves in the PayPal popup (sandbox account).
+  5. onApprove -> POST /api/orders/{id}/paypal/capture-order {paypalOrderId}.
+       Backend calls PayPal REST capture; if status == COMPLETED it sets the
+       order isPaid=true, paidAt, paymentResult, and saves the store.
+  6. Frontend dispatches ORDER_PAY_SUCCESS, shows the "Order Confirmed /
+     Payment Successful" animation, then after ~2.6s redirects to /orderhistory.
+
+  WHY SERVER-SIDE: the deprecated client-side actions.order.capture() flow
+  failed with "Window closed before response". Capturing on the backend
+  (client_id + secret -> PayPal REST) removes the fragile popup handshake and
+  is PayPal's recommended approach.
+
+  NOTE ON CURRENCY: the app DISPLAYS INR everywhere, but the demo sandbox
+  business account is USD-based, so the backend sends a USD amount
+  (total / INR_TO_USD). Display currency and charged currency therefore differ
+  by design for the demo.
+
+5.4 ORDER HISTORY / DETAILS / CANCEL
+  - /orderhistory -> GET /api/orders/mine.
+  - /order/{id}   -> GET /api/orders/{id} (timeline, items, address snapshot).
+  - Cancel -> PUT /api/orders/{id}/cancel (blocked once delivered).
+
+
+--------------------------------------------------------------------------------
+ 6. CONFIGURATION (fastapi-backend/.env)
+--------------------------------------------------------------------------------
+
+  APP_NAME            display name of the API.
+  JWT_SECRET          signing key for JWTs (changing it logs everyone out).
+  PAYPAL_CLIENT_ID    PayPal app client id (sandbox).
+  PAYPAL_SECRET       PayPal app secret (REQUIRED for server-side capture);
+                      must belong to the SAME app as the client id.
+  PAYPAL_API_BASE     https://api-m.sandbox.paypal.com (sandbox) or
+                      https://api-m.paypal.com (live).
+  CORS_ORIGINS        allowed frontend origins (default http://localhost:3000).
+  STORE_PATH          path to the JSON store (default ./data/store.json).
+
+  Frontend: VITE_API_BASE_URL (optional) overrides the backend base URL;
+  defaults to http://localhost:8000.
+
+
+--------------------------------------------------------------------------------
+ 7. RUNNING THE PROJECT
+--------------------------------------------------------------------------------
+
+  Backend:
+    cd fastapi-backend
+    pip install -r requirements.txt
+    # create .env from .env.example and fill PAYPAL_CLIENT_ID / PAYPAL_SECRET
+    uvicorn app.main:app --reload          # http://localhost:8000
+
+  Frontend:
+    cd amazon-frontend
+    npm install
+    npm start                              # http://localhost:3000
+
+  Demo credentials (seeded):
+    admin2023@gmail.com / 1234   (admin)
+    demo@example.com    / 1234   (regular user; auto-gets a default address)
+
+  PayPal sandbox: log in inside the popup with a Sandbox PERSONAL account from
+  your PayPal Developer dashboard to approve payments (no real money moves).
+
+
+--------------------------------------------------------------------------------
+ 8. NOTES & LIMITATIONS (demo-grade)
+--------------------------------------------------------------------------------
+
+  - JSON-file storage: not concurrency-safe; fine for a single-user demo, not
+    for production. Swap store.py for a real DB (Postgres/Mongo) to scale.
+  - Hand-rolled JWT: works, but a vetted library (PyJWT) is preferable for prod.
+  - INR->USD uses a fixed constant (INR_TO_USD), not a live FX rate.
+  - agent.py is a stub for future AI integration.
+  - Secrets live in .env; keep it out of version control.
+
+================================================================================

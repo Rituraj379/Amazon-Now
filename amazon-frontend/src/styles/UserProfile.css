@@ -1,0 +1,452 @@
+/* ===== Your Account dashboard (shared shell in OrderHistory.css) ===== */
+
+.acc-subtitle {
+    color: #565959;
+    font-size: 14px;
+    margin: -8px 0 22px;
+}
+
+.acc-link {
+    color: #007185;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.acc-link:hover {
+    color: #c7511f;
+    text-decoration: underline;
+}
+
+/* ===== Stat cards ===== */
+.acc-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.acc-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid #e3e6e6;
+    border-radius: 12px;
+    background: #fff;
+    padding: 18px 20px;
+    box-shadow: 0 4px 16px rgba(15, 17, 17, 0.05);
+}
+
+.acc-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.acc-stat-icon svg {
+    font-size: 24px;
+}
+
+.acc-stat-icon.bag { background: #e7f0ff; color: #2a72d4; }
+.acc-stat-icon.proc { background: #fdf3e0; color: #d18f00; }
+.acc-stat-icon.ship { background: #e9f8ee; color: #1f9d55; }
+.acc-stat-icon.deliv { background: #e9f8ee; color: #1f9d55; }
+
+.acc-stat-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.acc-stat-label {
+    font-size: 13px;
+    color: #565959;
+}
+
+.acc-stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f1111;
+    line-height: 1.2;
+}
+
+.acc-stat-link {
+    font-size: 12px;
+    color: #007185;
+    text-decoration: none;
+}
+
+.acc-stat-link:hover {
+    color: #c7511f;
+    text-decoration: underline;
+}
+
+/* ===== Grid layout ===== */
+.acc-grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.acc-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.acc-card {
+    border: 1px solid #e3e6e6;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(15, 17, 17, 0.05);
+    padding: 20px 22px;
+}
+
+.acc-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.acc-card-head h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.acc-head-link {
+    font-size: 13px;
+    color: #007185;
+    text-decoration: none;
+}
+
+.acc-head-link:hover {
+    color: #c7511f;
+    text-decoration: underline;
+}
+
+.acc-head-link.muted {
+    color: #007185;
+    cursor: pointer;
+}
+
+.acc-empty {
+    color: #565959;
+    font-size: 14px;
+    padding: 14px 0;
+}
+
+/* Cards stack within each column via .acc-col flex gap */
+.acc-details { }
+
+/* ===== Recent order rows ===== */
+.acc-order-row {
+    display: grid;
+    grid-template-columns: 56px 1fr auto auto;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid #f0f0f0;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s ease;
+}
+
+.acc-order-row:first-of-type {
+    border-top: none;
+}
+
+.acc-order-row:hover {
+    background: #fafbfc;
+}
+
+.acc-order-row img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background: #fafafa;
+    padding: 4px;
+}
+
+.acc-order-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.acc-order-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f1111;
+}
+
+.acc-order-id {
+    font-size: 12px;
+    color: #565959;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 240px;
+}
+
+.acc-order-date {
+    font-size: 12px;
+    color: #565959;
+}
+
+.acc-order-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.acc-order-price {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.acc-order-chevron {
+    color: #adb1b1;
+}
+
+/* ===== Account details ===== */
+.acc-avatar-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 16px;
+}
+
+.acc-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #eef0f1;
+    color: #565959;
+    margin-bottom: 4px;
+}
+
+.acc-avatar svg {
+    font-size: 34px;
+}
+
+.acc-avatar-name {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.acc-avatar-email {
+    font-size: 13px;
+    color: #565959;
+}
+
+.acc-edit-link {
+    margin-top: 4px;
+}
+
+.acc-detail-list {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+}
+
+.acc-detail-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    padding: 8px 0;
+}
+
+.acc-detail-list li span:first-child {
+    color: #565959;
+}
+
+.acc-detail-list li span:last-child {
+    color: #0f1111;
+    font-weight: 500;
+    text-align: right;
+    word-break: break-word;
+}
+
+.acc-manage-link {
+    display: inline-block;
+}
+
+/* ===== Addresses ===== */
+.acc-address-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #3a3f3f;
+}
+
+.acc-address-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    color: #565959;
+}
+
+.acc-default-tag {
+    background: #e9f8ee;
+    color: #1f9d55;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+.acc-address-name {
+    font-weight: 700;
+    color: #0f1111;
+    font-size: 14px;
+}
+
+/* ===== Payment methods ===== */
+.acc-pay-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid #e3e6e6;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+
+.acc-pay-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #1a3a8f;
+    background: #eef2fb;
+    padding: 8px 10px;
+    border-radius: 6px;
+}
+
+.acc-pay-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+}
+
+.acc-pay-exp {
+    color: #565959;
+    font-size: 12px;
+}
+
+.acc-add-payment {
+    width: 100%;
+    border: 1px dashed #c5cdd0;
+    background: #fafbfc;
+    color: #007185;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease, border 0.15s ease;
+}
+
+.acc-add-payment:hover {
+    background: #f0f7f8;
+    border-color: #007185;
+}
+
+/* ===== Edit form ===== */
+.acc-edit-form {
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e3e6e6;
+    border-radius: 12px;
+    background: #fff;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(15, 17, 17, 0.05);
+}
+
+.acc-edit-form label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #0f1111;
+}
+
+.acc-edit-form input {
+    border: 1px solid #d5d9d9;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    outline: none;
+}
+
+.acc-edit-form input:focus {
+    border-color: #007185;
+    box-shadow: 0 0 0 3px rgba(0, 113, 133, 0.15);
+}
+
+.acc-edit-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1000px) {
+    .acc-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .acc-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .acc-recent {
+        grid-row: auto;
+    }
+}
+
+@media (max-width: 560px) {
+    .acc-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .acc-order-row {
+        grid-template-columns: 48px 1fr auto;
+    }
+
+    .acc-order-chevron {
+        display: none;
+    }
+
+    .acc-order-id {
+        max-width: 160px;
+    }
+}

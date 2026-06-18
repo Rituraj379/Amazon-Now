@@ -1,0 +1,27 @@
+.inr-price {
+    display: inline-flex;
+    align-items: flex-start;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.inr-symbol {
+    font-size: 0.62em;
+    font-weight: 600;
+    margin-right: 3px;
+    margin-top: 0.12em;
+    color: #565959;
+    letter-spacing: 0.2px;
+}
+
+.inr-int {
+    font-size: 1em;
+}
+
+.inr-frac {
+    font-size: 0.6em;
+    margin-left: 1px;
+    margin-top: 0.05em;
+    line-height: 1;
+}

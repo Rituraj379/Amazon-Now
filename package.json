@@ -1,0 +1,20 @@
+{
+  "name": "amazon-clone-modernized",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "frontend:install": "npm --prefix amazon-frontend install",
+    "frontend:dev": "npm --prefix amazon-frontend run dev",
+    "frontend:build": "npm --prefix amazon-frontend run build",
+    "now:install": "npm --prefix Amazon-now/frontend install",
+    "now:dev": "npm --prefix Amazon-now/frontend run dev",
+    "now:build": "npm --prefix Amazon-now/frontend run build",
+    "api:install": "python -m venv fastapi-backend/.venv && fastapi-backend/.venv/Scripts/python.exe -m pip install -r fastapi-backend/requirements.txt",
+    "api:dev": "cd fastapi-backend && .\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+    "install:all": "npm install && npm run frontend:install && npm run now:install",
+    "dev": "concurrently -k -n api,store,now -c green,blue,magenta \"npm run api:dev\" \"npm run frontend:dev\" \"npm run now:dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
